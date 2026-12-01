@@ -63,6 +63,15 @@
     ];
   };
 
+  fileSystems."/home/yousuf/Windows" = {
+    device = "/dev/disk/by-uuid/C63291A832919DCD";
+    fsType = "ntfs";
+    options = [
+      "uid=1000"
+      "gid=100"
+    ];
+  };
+
   boot.initrd.kernelModules = [ "amdgpu" ];
 
   swapDevices = [ ];

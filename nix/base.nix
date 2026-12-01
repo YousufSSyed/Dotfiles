@@ -114,7 +114,7 @@
       {
         # imports = [ inputs.zen-browser.homeModules.twilight ];
         home = {
-          stateVersion = "26.11";
+          stateVersion = "27.05";
           file.".config/zen/h9ep31cd.default/chrome".source =
             config.lib.file.mkOutOfStoreSymlink "/home/yousuf/.local/share/chezmoi/Firefox/";
         };
@@ -184,9 +184,6 @@
                 "zen.window-sync.prefer-unsynced-windows" = true;
                 "zen.window-sync.sync-only-pinned-tabs" = true;
                 "zen.window-sync.enabled" = false;
-
-                # Temp preferences
-                "browser.settings-redesign.enabled" = true;
               };
             };
             secondary = {

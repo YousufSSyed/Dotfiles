@@ -8,23 +8,6 @@
   hostName,
   ...
 }:
-let
-  splitTunnelDaemon = pkgs.buildFHSEnv {
-    name = "proton-vpn-daemon";
-    targetPkgs = p: [
-      (p.python3.withPackages (ps: [ ps.proton-vpn-daemon ]))
-      p.wireguard-tools
-      p.kmod
-      p.bcc
-      config.boot.kernelPackages.kernel.dev
-    ];
-    profile = ''
-      export KERNEL_VERSION="${config.boot.kernelPackages.kernel.modDirVersion}"
-      export BCC_KERNEL_SOURCE="/lib/modules/${config.boot.kernelPackages.kernel.modDirVersion}/build"
-    '';
-    runScript = "python3 -m proton.vpn.daemon";
-  };
-in
 {
   imports = [
     inputs.home-manager.nixosModules.home-manager
@@ -63,16 +46,17 @@ in
       libreoffice
       qview
       mousai
-      # proton-vpn
-      (proton-vpn.overridePythonAttrs (old: {
-        dependencies = old.dependencies ++ [ pkgs.python3Packages.proton-vpn-daemon ];
-      }))
+      proton-vpn
       rmg-wayland
       mullvad-browser
+      vopono
+      wireguard-tools
 
       # inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
 
       rustdesk-flutter
+      lutris
+      wineWow64Packages.waylandFull
 
       # Command Line Tools / CLIs
       trashy
@@ -283,7 +267,8 @@ in
     automatic-timezoned.enable = true;
     udev.extraRules = ''
       ACTION=="add", SUBSYSTEM=="thunderbolt", ATTR{authorized}=="0", ATTR{authorized}="1"
-      # SUBSYSTEM=="net", ACTION=="add", ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="1905", ENV{NM_UNMANAGED}="1"
+      # From https://github.com/espanso/espanso/issues/2609 and waiting for https://github.com/espanso/espanso/pull/2857
+      KERNEL=="event*", SUBSYSTEM=="input", ACTION=="add", SUBSYSTEMS=="usb", ENV{ID_INPUT}=="1", RUN+="${pkgs.procps}/bin/pkill espanso"
     '';
     # Filesystem services
     btrfs.autoScrub = {
@@ -313,7 +298,32 @@ in
     #     OnBootSec = "1s";
     #   };
     # };
+    services = {
+      vopono = {
+        description = "Vopono root daemon";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network.target" ];
+        requires = [ "network.target" ];
+        environment.RUST_LOG = "info";
+        serviceConfig = {
+          Type = "simple";
+          ExecStart = "${pkgs.vopono}/bin/vopono daemon";
+          Restart = "on-failure";
+          RestartSec = "2s";
+        };
+        path = with pkgs; [
+          iproute2
+          iptables
+          procps
+          coreutils
+          bash
+          wireguard-tools
+        ];
+      };
+    };
     user.services = {
+      # From https://github.com/espanso/espanso/issues/2609 and waiting for https://github.com/espanso/espanso/pull/2857
+      "espanso".serviceConfig.Restart = lib.mkForce "always";
       "dotfiles" = {
         script = "${pkgs.watchexec}/bin/watchexec -w /home/yousuf/.local/share/chezmoi/ ${pkgs.chezmoi}/bin/chezmoi apply --force";
         serviceConfig = {
@@ -400,15 +410,14 @@ in
     hostName = hostName;
     networkmanager.enable = true;
     networkmanager.wifi.backend = "iwd";
+    networkmanager.plugins = with pkgs; [ networkmanager-openvpn ];
     firewall.checkReversePath = false;
-    wireless.iwd = {
-      enable = true;
-      settings.General.EnableNetworkConfiguration = true;
-    };
+    wireless.iwd.enable = true;
     # Thunderbolt networking
     firewall.trustedInterfaces = [ "thunderbolt0" ];
     networkmanager.unmanaged = [
-      "interface-name:thunderbolt0"
+      "interface-name:thunderbolt*"
+      "interface-name:vo_*"
       "interface-name:enp*u*"
     ];
   };

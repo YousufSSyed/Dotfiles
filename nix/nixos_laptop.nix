@@ -42,7 +42,7 @@
     cmake
 
     # LLM-related packages
-    # opencode
+    opencode
     claude-code
     claude-agent-acp
   ];
@@ -57,7 +57,7 @@
 
   systemd.user.services = {
     "obsidian" = {
-      script = "${pkgs.watchexec}/bin/watchexec -w /home/yousuf/Sync/Obsidian /home/yousuf/.local/share/chezmoi/scripts/obsidian.fish";
+      script = "${pkgs.watchexec}/bin/watchexec -w /home/yousuf/Assets/Obsidian /home/yousuf/.local/share/chezmoi/scripts/obsidian.fish";
       environment = config.environment.variables;
       serviceConfig = {
         Type = "simple";

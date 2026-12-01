@@ -558,6 +558,7 @@ return {
 			vim.keymap.set({ "n" }, "<leader>os", "<cmd>Obsidian quick_switch<cr>", keyopts)
 			vim.keymap.set({ "n" }, "<leader>ot", "<cmd>Obsidian today<cr>", keyopts)
 			vim.keymap.set({ "n" }, modifier .. "p>", function()
+				-- vim.cmd(":w!")
 				vim.system({
 					os.getenv("HOME") .. "/.local/share/chezmoi/scripts/finish_note.fish",
 					vim.api.nvim_buf_get_name(0),
@@ -1118,11 +1119,7 @@ return {
 	},
 	{
 		"yetone/avante.nvim",
-		-- if you want to build from source then do `make BUILD_FROM_SOURCE=true`
-		-- ⚠️ must add this setting! ! !
-		build = vim.fn.has("win32") ~= 0
-				and "powershell -ExecutionPolicy Bypass -File Build.ps1 -BuildFromSource false"
-			or "make",
+		enabled = false,
 		event = "VeryLazy",
 		version = false, -- Never set this value to "*"! Never!
 		---@module 'avante'
