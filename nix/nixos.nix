@@ -46,7 +46,6 @@
       libreoffice
       qview
       mousai
-      proton-vpn
       rmg-wayland
       mullvad-browser
       vopono
@@ -76,7 +75,6 @@
       discordchatexporter-desktop
 
       # Misc Packages
-      uv
       apple-cursor
       xdg-desktop-portal-hyprland
       xdg-desktop-portal
@@ -221,7 +219,6 @@
   services = {
     # App services
     keyd.enable = true;
-    atuin.enable = true;
     libinput.enable = true;
     tailscale.enable = true;
     espanso = {
@@ -358,14 +355,14 @@
       global = {
         "server signing" = "disabled";
         "min receivefile size" = 16384;
-        "vfs objects" = "fruit streams_xattr";
+        "vfs objects" = "catia fruit streams_xattr";
         "fruit:metadata" = "stream";
         "fruit:model" = "MacSamba";
-        "fruit:veto_appledouble" = "no";
         "fruit:nfs_aces" = "no";
         "fruit:wipe_intentionally_left_blank_rfork" = "yes";
         "fruit:delete_empty_adfiles" = "yes";
         "fruit:posix_rename" = "yes";
+        "fruit:resource" = "stream";
       };
     };
   };
@@ -410,11 +407,10 @@
     hostName = hostName;
     networkmanager.enable = true;
     networkmanager.wifi.backend = "iwd";
-    networkmanager.plugins = with pkgs; [ networkmanager-openvpn ];
     firewall.checkReversePath = false;
     wireless.iwd.enable = true;
     # Thunderbolt networking
-    firewall.trustedInterfaces = [ "thunderbolt0" ];
+    firewall.trustedInterfaces = [ "thunderbolt+" ];
     networkmanager.unmanaged = [
       "interface-name:thunderbolt*"
       "interface-name:vo_*"
@@ -425,11 +421,22 @@
   systemd.network = {
     enable = true;
     wait-online.enable = false;
+    netdevs."30-tbbr0" = {
+      netdevConfig = {
+        Kind = "bridge";
+        Name = "tbbr0";
+        MTUBytes = "65518";
+      };
+      bridgeConfig.STP = true;
+    };
     networks."40-thunderbolt" = {
       matchConfig.Name = "thunderbolt*";
-      linkConfig.RequiredForOnline = "no";
+      networkConfig.Bridge = "tbbr0";
       linkConfig.MTUBytes = "65518";
-      networkConfig.Address = thunderboltAddress;
+    };
+    networks."41-tbbr0" = {
+      matchConfig.Name = "tbbr0";
+      address = [ thunderboltAddress ];
     };
   };
 
@@ -534,10 +541,10 @@
     keyboard.qmk.enable = true;
     bluetooth.enable = true;
     graphics.enable = true;
+    graphics.enable32Bit = true;
     i2c.enable = true;
     enableRedistributableFirmware = true;
     enableAllFirmware = lib.mkDefault true;
-    graphics.enable32Bit = true;
   };
 
   system.stateVersion = "26.05";

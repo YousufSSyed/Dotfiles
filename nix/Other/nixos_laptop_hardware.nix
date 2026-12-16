@@ -54,6 +54,15 @@
     ];
   };
 
+  fileSystems."/home/yousuf/Windows" = {
+    device = "/dev/disk/by-uuid/5E3C1E163C1DE9B3";
+    fsType = "ntfs";
+    options = [
+      "uid=1000"
+      "gid=100"
+    ];
+  };
+
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.npu.enable = true;
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

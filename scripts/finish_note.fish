@@ -1,13 +1,10 @@
 #!/usr/bin/env fish
 
-set DirName (date -d (string sub --length 10 (basename $argv)) '+%Y-%m %B %Y')
+set DirName (date -d (string sub --length 10 (basename $argv)) '+%Y/%y-%m %B')
 if test -z "$DirName"
     exit
 end
-if not fish /home/yousuf/.local/share/chezmoi/scripts/obsidian.fish --commit-only
-    notify-send -t 2000 "Daily note not saved."
-    exit
-end
+fish /home/yousuf/.local/share/chezmoi/scripts/obsidian.fish --commit-only
 set NoteDir "$HOME/Assets/Obsidian/Daily Notes/$DirName"
 if not test -d $NoteDir
     mkdir $NoteDir

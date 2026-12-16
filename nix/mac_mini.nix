@@ -92,20 +92,21 @@
   };
 
   environment.etc."nsmb.conf".text = ''
-    [default]
-    streams=yes
-    soft=yes
-    mc_on=yes
-    mc_prefer_wired=yes
-    signing_required=no 
-    comp_io_threshold=5242880
-    mc_max_channels=64
-    smb_neg=smb3_only
-    port445=no_netbios
+        [default]
+        streams=yes
+        soft=yes
+        mc_on=yes
+        mc_prefer_wired=yes
+        signing_required=no 
+        # comp_io_threshold=5242880
+        mc_max_channels=64
+        port445=no_netbios
+        smb_neg=smb3_only
+    	  protocol_vers_map=4
   '';
 
   environment.etc."exports".text = ''
-    /Users/yousuf -alldirs -mapall=nobody:nobody 100.93.104.25 100.112.147.11 100.83.23.28 100.67.111.78 10.0.0.1 10.0.0.2 10.0.0.3
+    /Users/yousuf -alldirs -mapall=501:20 100.93.104.25 100.112.147.11 100.83.23.28 100.67.111.78 10.0.0.1 10.0.0.2 10.0.0.3
   '';
 
   home-manager.users.yousuf.programs.firefox.profiles.default.settings = {

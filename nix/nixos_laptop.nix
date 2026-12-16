@@ -26,6 +26,7 @@
     pkgs.rust-bin.stable.latest.default
     rust-analyzer
     libclang
+    uv
     # Golang
     go
     gopls

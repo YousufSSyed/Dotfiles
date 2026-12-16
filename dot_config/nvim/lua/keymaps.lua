@@ -54,6 +54,7 @@ function mark(cmd)
 end
 vim.keymap.set({ "n", "v", "o" }, "<leader>[z", function() mark("[sz=") end)
 vim.keymap.set({ "n", "v", "o" }, "<leader>]z", function() mark("]sz=") end)
+vim.keymap.set({ "n", "v", "o" }, "<leader>z", function() mark("1z=") end)
 vim.keymap.set({ "n", "v", "o" }, "<leader>[s", function() mark("[s1z=") end)
 vim.keymap.set({ "n", "v", "o" }, "<leader>]s", function() mark("]s1z=") end)
 vim.keymap.set({ "n", "v", "o" }, "<leader>[g", function() mark("[szg") end)

@@ -13,8 +13,6 @@
     ./Other/home_assistant.nix
     ./Other/yubal.nix
     ./Other/matter_server.nix
-    # ./Other/browsertrix.nix
-    # ./Other/sparkyfitness.nix
   ];
 
   _module.args = {
@@ -24,6 +22,11 @@
   };
 
   services = {
+    atuin = {
+      enable = true;
+      host = "0.0.0.0";
+      openRegistration = false;
+    };
     navidrome = {
       enable = true;
       settings.Address = "0.0.0.0";
@@ -50,7 +53,6 @@
   ];
 
   programs = {
-    # Nix-ld
     nix-ld = {
       enable = true;
       libraries = with pkgs; [
@@ -68,6 +70,12 @@
     };
   };
 
+  environment.systemPackages = with pkgs; [
+    pkgs.rust-bin.stable.latest.default
+    nasm
+    cmake
+  ];
+
   systemd = {
     timers.update-containers = {
       timerConfig = {
@@ -77,38 +85,39 @@
       wantedBy = [ "timers.target" ];
     };
     services = {
-      update-containers = {
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = lib.getExe (
-            pkgs.writeShellScriptBin "update-containers" ''
-              images=$(${pkgs.podman}/bin/podman ps -a --format="{{.Image}}" | sort -u)
-              for image in $images; do
-                ${pkgs.podman}/bin/podman pull "$image"
-              done
-            ''
-          );
-        };
-      };
       navidrome.serviceConfig.ProtectHome = lib.mkForce "tmpfs";
-    };
-    user.services = {
-      comfyui = {
-        script = "${pkgs.fish}/bin/fish /home/yousuf/.local/share/chezmoi/dot_config/fish/functions/comfyui.fish";
-        serviceConfig = {
-          User = "yousuf";
-          Restart = "on-failure";
-        };
-        path = [
-          pkgs.fish
-          pkgs.uv
-        ];
-        wantedBy = [ "default.target" ];
+      update-containers.serviceConfig = {
+        Type = "oneshot";
+        ExecStart = lib.getExe (
+          pkgs.writeShellScriptBin "update-containers" ''
+            images=$(${pkgs.podman}/bin/podman ps -a --format="{{.Image}}" | sort -u)
+            for image in $images; do
+              ${pkgs.podman}/bin/podman pull "$image"
+            done
+          ''
+        );
       };
+    };
+    user.services.comfyui = {
+      script = "${pkgs.fish}/bin/fish /home/yousuf/.local/share/chezmoi/dot_config/fish/functions/comfyui.fish";
+      serviceConfig = {
+        User = "yousuf";
+        Restart = "on-failure";
+      };
+      path = [
+        pkgs.fish
+        pkgs.uv
+      ];
+      wantedBy = [ "default.target" ];
     };
   };
 
   sops.secrets.NEXTAUTH_SECRET.owner = config.services.linkwarden.user;
+
+  programs.direnv = {
+    nix-direnv.enable = true;
+    enable = true;
+  };
 
   services.xserver = {
     enable = true;
